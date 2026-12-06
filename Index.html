@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+</html>
+    <head>
+        <meta charset ="UTF-8">
+        <meta name="viewport" content="width=device-width, intitial-scale=1.0">
+        <title>StudySpace | Room Booking</title>
+
+
+        <style>
+
+
+        </style>
+    </head>
+
+    <body>
+
+        <!--top bar-->
+        <header class="site-header">
+            <h2 class="brand">StudySpace</h2>
+            <a href="/logout" id="logoutLink" class="logout-link hidden">Logout</a>
+        </header>
+
+        <!--Login view-->
+
+        <main id="loginview" class="hidden">
+            <section class="booking-section auth-card">
+                <h1>Log in</h1>
+                <p>Enter your username or email and password.</p>
+                <p id="loginError" class="error-message hidden"></p>
+                <p id="loginNotice" class="success-message hidden"></p>
+
+                <form id="loginForm">
+                    <label for="loginUsername">Username or Email</label>
+                    <input type="text" id="loginUsername" name="username" autocomplete="username" required>
+
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" name="password" autocomplete="current-password" required>
+
+                    <button type="submit">Log in</button>
+                </form>
+
+                <p class="switch_text">No Account? <a id="showSignup">Sign Up</a></p>
+            </section>
+        </main>
+
+        <!--Signup view-->
+
+        <main id="signupView" class="hidden">
+            <section class="booking-section auth-card">
+                <h1>Create an account</h1>
+                <p>Password must be at least 6 characters.</p>
+
+                <p id="signupError" class="error-message hidden"></p>
+
+                <form id="signupForm">
+                    <label for="signupUsername">Username</label>
+                    <input type="text" id="signupUsername" name="username" autocomplete="username" required>
+
+                    <label for="signupEmail">Email</label>
+                    <input type="email" id="signupEmail" name="email" autocomplete="email" required>
+
+                    <label for="signupPassword">Password</label>
+                    <input type="password" id="signupPassword" name="password" autocomplete="new-password" required>
+
+                    <button type="submit">Sign Up</button>
+                </form>
+
+                <p class="switch_text">Already have an account? <a id="showLogin">Log In</a></p>
+            </section>
+        </main>
+
+        <!--Booking view-->
+
+        <div id="appView" class="hidden">
+            <!--hero-->
+            <section class="hero">
+                <h1 id="welcomeHeading">Welcome!</h1>
+                <p>Reserve your study space in advance.</p>
+            </section>
+
+            <main>
+
+                <!--Booking form-->
+                <section class="booking-section">
+
+                    <h2>Book a Room</h2>
+                    
+                    <p>Choose your preferred room,date and time.</p>
+
+                    <form id="bookingForm">
+
+                        <!-- Room-->
+                        <label for="roomSelect">Select Room</label>
+                        <select id="room" required>
+                            <option value="">Choose a Room</option>
+                            <option value="Room 1NE8">Room 1NE8</option>
+                            <option value="Room 2SW4">Room 2SW4</option>
+                            <option value="Room 3SW13">Room 3SW13</option>
+                            <option value="Room 4NW10">Room 4NW10</option>
+                            <option value="Room 4SW4">Room 4SW4</option>
+                            <option value="Room 4SW11">Room 4SW11</option>
+                        </select>
+                        
+                        <!--Date-->
+
+                        <label for="date">Booking Date</label>
+                        <input type="date" id="date" required>
+
+                        <!--Time-->
+                        
+                        <div class="time-fields">
+                           <div class="form-group">
+                                <label for="startTime">Start Time</label>
+                                <select id="startTime" required>
+                                    <option value="">Select start time</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="endTime">End Time</label>
+                                <select id="endTime" required>
+                                    <option value="">Select end time</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!--Purpose-->
+                        <label for="purpose">Purpose of Booking</label>
+                        <textarea id="purpose"
+                                    placeholder="What will you be studying?">
+                        </textarea>
+
+                        <!--Submit-->
+                        <button type="submit">Book Study Room</button>
+                    </form>
+
+                    <p id="message"></p>
+
+                </section>
+
+                <!--Existing Bookings-->
+
+                <section class="Bookings-section">
+                
+                    <h2>Existing Bookings</h2>
+
+                    <div class="table-container">
+                        <table>
+
+                        </thead>
+                            <tr>
+                                <th>Room</th>
+                                <th>Date</th>
+                                <th>Start Time</th>
+                                <th>End Time</th>
+                                <th>Purpose</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="bookingList"></tbody>
+
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+    <footer>
+        <p>StudySpace &copy; 2026</p>
+    </footer>
+
+    <script>
+        <!--elements-->
+
+        const loginView = document.getElementById('loginview');
+        const signupView = document.getElementById('signupView');
+        const appView = document.getElementById('appView');
+        const logoutLink = document.getElementById('logoutLink');
+
+        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
+        const loginError = document.getElementById('loginError');
+        const loginNotice = document.getElementById('loginNotice');
+        const signupError = document.getElementById('signupError');
+        const welcomeHeading = document.getElementById('welcomeHeading');
+
+
+        const bookingForm = document.getElementById('bookingForm');
+        const bookingList = document.getElementById('bookingList');
+        const message = document.getElementById('message');
+        const startTimeSelect = document.getElementById('startTime');
+        const endTimeSelect = document.getElementById('endTime');
+        const dateInput = document.getElementById('date');
+
+        <!--view switching-->
+
+        function showView(name){
+            loginView.classList.add(" hidden", name!=="login");
+            signupView.classList.add("hidden", name!=="signup");
+            appView.classList.add("hidden", name!=="app");
+            logoutLink.classList.add("hidden", name!=="app");
+        }
+
+        function setBox(box,text) {
+            box.textContent = text || "";
+            box.classList.remove("hidden", !text);
+        }
+
+        document.getElementById('showSignup').addEventListener('click', () => {
+            showView('signup');
+        }
+        )
+        <!--today/time options-->
+
+        const now = new Date();
+        const localToday = [
+            now.getFullYear(),
+            String(now.getMonth() + 1).padStart(2, '0'),
+            String(now.getDate()).padStart(2, '0')].join('-');
+
+            dateInput.min =localToday;
+
+            function generateTimeOptions(selectElements) {
+                selectElements.replaceChildren();
+
+                const placeholder=document.createElement('option');
+                placeholder.value="";
+                placeholder.textContent = "Select time";
+                selectElements.appendChild(placeholder);
+
+                for (let minutes = 510; minutes<=1230; minutes+=30) {
+                    const hour = Math.floor(minutes/60);
+                    const minute = minutes % 60;
+                    const time = String(hour).padStart(2,'0') + ":" + String(minute).padStart(2,'0');
+
+                    const option = document.createElement('option');
+                    option.value = time;
+                    option.textContent = time;
+                    selectElements.appendChild(option);
+               
+               
+                }
+            
+            }
+
+            generateTimeOptions(startTimeSelect);
+            generateTimeOptions(endTimeSelect);
+
+            function formatTime(time) {
+                const [hour, minute] = time.split(':').map(Number);
+                const period = hour >= 12 ? 'PM' : 'AM';
+                const displayHour = hour % 12 || 12;
+                return `${displayHour}:${String(minute).padStart(2, '0')} ${period}`;
+
+            }
+
+            function showMessage(text, colour = "#176b65") {
+                message.textContent = text || "";
+                message.style.color = colour;
+            }
+            async function postJSON(url, body) {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(body)
+
+                });
+                let datan= {};
+                try {
+                    data =await response.json();
+                } catch(e) {
+                
+                }
+                return [response, data];
+
+            }
+
+            function enterApp(username){
+                welcomeHeading.textContent = username ? `Welcome, ${username}!` : "Welcome!";
+                showView('app');
+                loadBookings();
+            }
+
+            <!--login-->
+
+            loginForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                setBox(loginError);
+                setBox(loginNotice);
+
+
+                const username = document.getElementById('loginUsername').value.trim();
+                const password = document.getElementById('loginPassword').value;
+
+                try {
+                    const {response, data} = await postJSON('/login', {username, password});
+
+                    if (!response.ok) {
+                        throw new Error(data.error || 'Login failed');
+
+                    }
+                    sessionStorage.setItem("studyspaceUser", data.username || username);
+                    loginForm.reset();
+                    enterApp(data.username || username);
+                } catch (error) { setBox(loginError, error.message);
+                }
+            });
+
+            <!--signup-->
+
+            signupForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                setBox(signupError, "");
+
+                const body = {
+                    username:document.getElementById('signupUsername').value.trim(),
+                    email:document.getElementById('signupEmail').value.trim(),
+                    password:document.getElementById('signupPassword').value
+                
+                };
+
+                try {
+                    const {response, data} = await postJSON('/signup', body);
+
+                    if (!response.ok) {
+                        throw new Error(data.error || 'Signup failed');
+                    }
+                    signupForm.reset();
+                    setBox(signupError, "");
+                    showView('login');
+                } catch (error) {
+                    setBox(signupError, error.message);
+                }
+            });
+
+            <!--logout-->
+
+            logoutlink.addEventListener('click', async (event) => {
+                event.preventDefault();
+
+
+            try {
+                await fetch("/logout");
+            } catch (error) {
+                console.error("Logout error:", error);
+            
+            }
+            
+            sessionStorage.removeItem("studyspaceUser");
+            bookingList.replaceChildren();
+            showMessage("");
+            showView('login');
+            
+        });
+            
+            <!--load bookings-->
+
+            async function loadBookings() {
+                try {
+                    const response = await fetch('/bookings');
+
+                    if (response.status === 401) {
+                        showView('login');
+                        return;
+                    }
+
+                    if (!response.ok) {
+                        const details = await response.text();
+                        console.error("API error status:", response.status, details);
+                        throw new Error('could not load bookings. HTTP status: $response.status)');
+
+                    }
+
+                    const bookings = await response.json();
+
+                    bookingList.replaceChildren();
+                    if (bookings.length === 0) {
+                        const row = document.createElement('tr');
+                        const cell = document.createElement('td');
+
+                        cell.colSpan=6;
+                        cell.textContent = "No bookings found.";
+
+                        row.appendChild(cell);
+                        bookingList.appendChild(row);
+                        return;
+                
+                    }
+
+                    bookings.forEach(booking => {
+                        const row = document.createElement('tr');
+
+                        const values = [
+                            booking.room,
+                            booking.date,
+                            formatTime(booking.start),
+                            formatTime(booking.end),
+                            booking.purpose || "Study"
+                        ];
+
+                        
+            
+            
+           
+    </script>
