@@ -369,7 +369,7 @@
                     if (!response.ok) {
                         const details = await response.text();
                         console.error("API error status:", response.status, details);
-                        throw new Error('could not load bookings. HTTP status: $response.status)');
+                        throw new Error('could not load bookings. HTTP status: ' + response.status);
 
                     }
 
@@ -400,8 +400,150 @@
                             booking.purpose || "Study"
                         ];
 
-                        
-            
-            
-           
-    </script>
+                        values.forEach(value => {
+                            const cell = document.createElement('td');
+                            cell.textContent = value;
+                            row.appendChild(cell);
+                        });
+                        const actionCell = document.createElement('td');
+                        const cancelButton = document.createElement('button');
+
+                        cancelButton.type = "button";
+                        cancelButton.textContent = "Cancel";
+                        cancelButton.className = "cancel-button";
+                        cancelButton.dataset.bookingId = booking.id;
+
+                        actionCell.appendChild(cancelButton);
+                        row.appendChild(actionCell);
+
+                        bookingList.appendChild(row);
+                    
+                    
+                    });
+
+                } catch (error) {
+                    console.error("Booking loading error:", error);
+                    showMessage(error.message, "#b42318");
+
+                }
+
+            }
+
+            <!--create booking-->
+
+            bookingForm.addEventListener('submit', async function (event) {
+                event.preventDefault();
+                showMessage("");
+
+                try {
+                const room = document.getElementById('room').value;
+                const date = dateInput.value;
+                const start = startTimeSelect.value;
+                const end = endTimeSelect.value;
+                const purpose = document.getElementById('purpose').value.trim();
+
+                if (!start || !end) {
+                    throw new Error("Please select both start and end times.");
+                }
+
+                if (start >= end) {
+                 throw new Error("End time must be later than start time.");
+
+                }
+
+                if (date < localToday) {
+                    throw new Error("You cannot book a date in the past.");
+                }
+                const { response,data} = await postJSON("*/api/bookings",{
+                    room, date, start, end, purpose
+                
+                });
+
+                if (response.status===401) {
+                    showView('login');
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Booking failed");
+                }
+
+                showMessage(data.message || "Booking confirmed.", "#176b65");
+                bookingForm.reset();
+                await loadBookings();
+                } catch (error) {
+                    console.error("Booking error:", error);
+                    showMessage(error.message, "#b42318");
+                    showMessage(error.message, "#b42318");
+                }
+
+            });
+
+            <!--cancel booking-->
+
+            bookingList.addEventListener('click', async function (event) {
+                const cancelbutton = event.target.closest('.cancel-button');
+
+                if (!cancelbutton) {
+                    return;
+                }
+
+                if (!confirm("Are you sure you want to cancel this booking?")) {
+                    return;
+                }
+
+                try {
+                    cancelbutton.disabled = true;
+                    cancelButton.textContent = "Cancelling...";
+
+                    const response = await fetch(`/api/bookings/${cancelbutton.dataset.bookingId}`, {
+                        method: 'DELETE'
+                    });
+
+                    let data = {};
+                    try {
+                        data = await response.json();
+                    } catch (e) {
+                    
+                    }
+
+                    if (response.status === 401) {
+                        showView('login');
+                        return;
+                    }
+
+                    if (!response.ok) {
+                        throw new Error(data.error || data.message || "Unable to cancel booking");
+                    
+                    }
+
+                    showMessage(data.message || "Booking cancelled.", "#176b65");
+                    await loadBookings();
+
+                } catch (error) {
+                    console.error("Cancellation error:", error);
+                    showMessage(error.message, "#b42318");
+                    cancelButton.disabled = false;
+                    cancelButton.textContent = "Cancel";
+                }
+            });
+
+            <!--Start-->
+
+            (async function start() {
+                try {
+                    const response = await fetch("/api/bookings");
+
+                    if (response.ok) {
+                        enterApp(sessionStorage.getItem("studyspaceUser") || "");
+                    } else {
+                        showView('login');
+                    
+                    }
+                } catch (error) {
+                    console.error("Could not reach the server:", error);
+                    showView('login');
+                    setBox(loginError, "Cannot reach the StudySpace server. Is Flask running?");
+                
+                }
+            })();
