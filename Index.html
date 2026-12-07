@@ -1,9 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
-</html>
     <head>
-        <meta charset ="UTF-8">
-        <meta name="viewport" content="width=device-width, intitial-scale=1.0">
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>StudySpace | Room Booking</title>
 
 
@@ -32,8 +31,8 @@
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
-                background-color: #173b5e
-                color white;
+                background-color: #173b5e;
+                color: white;
                 padding: 18px 8%;
             }
 
@@ -81,7 +80,7 @@
           /* main body */
 
           main {
-            max-width: 850;
+            max-width: 850px;
             margin: 40px auto;
             padding: 0 20px;
           }
@@ -91,13 +90,13 @@
             background-color: #ffffff;
             padding: 20px;
             margin-bottom: 40px;
-            border: 1px;
+            border: 1px solid #d0d5dd;
             border-radius: 8px;
 
           }
 
           .auth-card {
-            max-width: 48opx;
+            max-width: 480px;
             margin-left:auto;
             margin-right:auto;
 
@@ -130,7 +129,7 @@
         input, select, textarea {
             width: 100%;
             padding: 12px;
-            border: 1px;
+            border: 1px solid #d0d5dd;
             border-radius: 5px;
             font-size: 15px;
             font-family: inherit;
@@ -217,7 +216,7 @@
         th, td {
             padding: 12px;
             text-align: left;
-            border-bottom: 1px;
+            border-bottom: 1px solid #d0d5dd;
         }
 
         th {
@@ -254,13 +253,12 @@
 
         /* Mobile */
 
-        @media (max-width: 60px) {
+        @media (max-width: 600px) {
             .time-fields {
                 flex-direction: column;
                 gap: 0;
         }
 
-        .booking-section
         .booking-section {
             padding: 20px;
         }
@@ -310,7 +308,7 @@
                     <button type="submit">Log in</button>
                 </form>
 
-                <p class="switch_text">No Account? <a id="showSignup">Sign Up</a></p>
+                <p class="switch-text">No Account? <a id="showSignup">Sign Up</a></p>
             </section>
         </main>
 
@@ -336,7 +334,7 @@
                     <button type="submit">Sign Up</button>
                 </form>
 
-                <p class="switch_text">Already have an account? <a id="showLogin">Log In</a></p>
+                <p class="switch-text">Already have an account? <a id="showLogin">Log In</a></p>
             </section>
         </main>
 
@@ -361,7 +359,7 @@
                     <form id="bookingForm">
 
                         <!-- Room-->
-                        <label for="roomSelect">Select Room</label>
+                        <label for="room">Select Room</label>
                         <select id="room" required>
                             <option value="">Choose a Room</option>
                             <option value="Room 1NE8">Room 1NE8</option>
@@ -411,14 +409,14 @@
 
                 <!--Existing Bookings-->
 
-                <section class="Bookings-section">
+                <section class="bookings-section">
                 
                     <h2>Existing Bookings</h2>
 
                     <div class="table-container">
                         <table>
 
-                        </thead>
+                        <thead>
                             <tr>
                                 <th>Room</th>
                                 <th>Date</th>
@@ -467,21 +465,23 @@
         <!--view switching-->
 
         function showView(name){
-            loginView.classList.add(" hidden", name!=="login");
-            signupView.classList.add("hidden", name!=="signup");
-            appView.classList.add("hidden", name!=="app");
-            logoutLink.classList.add("hidden", name!=="app");
+            loginView.classList.toggle("hidden", name !== "login");
+            signupView.classList.toggle("hidden", name !== "signup");
+            appView.classList.toggle("hidden", name !== "app");
+            logoutLink.classList.toggle("hidden", name !== "app");
         }
 
         function setBox(box,text) {
             box.textContent = text || "";
-            box.classList.remove("hidden", !text);
+            box.classList.toggle("hidden", !text);
         }
 
         document.getElementById('showSignup').addEventListener('click', () => {
             showView('signup');
-        }
-        )
+        });
+        document.getElementById('showLogin').addEventListener('click', () => {
+            showView('login');
+        });
         <!--today/time options-->
 
         const now = new Date();
@@ -537,13 +537,13 @@
                     body: JSON.stringify(body)
 
                 });
-                let datan= {};
+                let data = {};
                 try {
-                    data =await response.json();
-                } catch(e) {
-                
+                    data = await response.json();
+                } catch (error) {
+                    console.error("Could not read server response:", error);
                 }
-                return [response, data];
+                return { response, data };
 
             }
 
@@ -607,7 +607,7 @@
 
             <!--logout-->
 
-            logoutlink.addEventListener('click', async (event) => {
+            logoutLink.addEventListener('click', async (event) => {
                 event.preventDefault();
 
 
@@ -629,7 +629,7 @@
 
             async function loadBookings() {
                 try {
-                    const response = await fetch('/bookings');
+                    const response = await fetch('/api/bookings');
 
                     if (response.status === 401) {
                         showView('login');
@@ -724,7 +724,7 @@
                 if (date < localToday) {
                     throw new Error("You cannot book a date in the past.");
                 }
-                const { response,data} = await postJSON("*/api/bookings",{
+                const { response, data } = await postJSON("/api/bookings", {
                     room, date, start, end, purpose
                 
                 });
@@ -744,7 +744,6 @@
                 } catch (error) {
                     console.error("Booking error:", error);
                     showMessage(error.message, "#b42318");
-                    showMessage(error.message, "#b42318");
                 }
 
             });
@@ -752,9 +751,9 @@
             <!--cancel booking-->
 
             bookingList.addEventListener('click', async function (event) {
-                const cancelbutton = event.target.closest('.cancel-button');
+                const cancelButton = event.target.closest('.cancel-button');
 
-                if (!cancelbutton) {
+                if (!cancelButton) {
                     return;
                 }
 
@@ -763,18 +762,18 @@
                 }
 
                 try {
-                    cancelbutton.disabled = true;
+                    cancelButton.disabled = true;
                     cancelButton.textContent = "Cancelling...";
 
-                    const response = await fetch(`/api/bookings/${cancelbutton.dataset.bookingId}`, {
+                    const response = await fetch(`/api/bookings/${cancelButton.dataset.bookingId}`, {
                         method: 'DELETE'
                     });
 
                     let data = {};
                     try {
                         data = await response.json();
-                    } catch (e) {
-                    
+                    } catch (error) {
+                        console.error("Could not read cancellation response:", error);
                     }
 
                     if (response.status === 401) {
@@ -817,3 +816,6 @@
                 
                 }
             })();
+    </script>
+</body>
+</html>
